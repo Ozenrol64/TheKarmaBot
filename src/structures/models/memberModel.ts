@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
+import { DBRPGMember } from '../class';
 
-const memberSchema = new Schema({
+const memberSchema = new Schema<DBRPGMember>({
     id: String,
 })
 

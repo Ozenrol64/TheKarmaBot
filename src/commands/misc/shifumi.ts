@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
 export class ShiFuMiCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -16,7 +16,7 @@ export class ShiFuMiCommand extends Command {
                 {
                     name: 'choix',
                     description: 'Votre choix',
-                    type: 'STRING',
+                    type: ApplicationCommandOptionType.String,
                     choices: [
                         {
                             name: 'Pierre',
@@ -36,7 +36,7 @@ export class ShiFuMiCommand extends Command {
             ]
         });
     }
-    execute(interaction: CommandInteraction) {
+    execute(interaction: ChatInputCommandInteraction) {
         const choix = Math.floor(Math.random() * 3);
 
         switch (interaction.options.getString('choix')) {

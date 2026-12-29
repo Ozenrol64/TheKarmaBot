@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
+import { DBGuild } from '../class';
 
-const guildSchema = new Schema({
+const guildSchema = new Schema<DBGuild>({
     id: String,
     logChannel: String,
     members: [

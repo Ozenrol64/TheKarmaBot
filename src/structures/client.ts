@@ -1,4 +1,5 @@
 import { ShewenyClient } from "sheweny";
+import { ActivityType, Partials } from "discord.js";
 import mongoose from 'mongoose'
 import { TOKEN, MONGOSTRING } from "../util/config";
 
@@ -11,13 +12,13 @@ export class client extends ShewenyClient {
         parse: ['roles', 'everyone', 'users'],
         repliedUser: false,
       },
-      partials: ['CHANNEL', 'GUILD_MEMBER', 'GUILD_SCHEDULED_EVENT', 'MESSAGE', 'REACTION', 'USER'],
+      partials: [Partials.Channel, Partials.GuildMember, Partials.GuildScheduledEvent, Partials.Message, Partials.Reaction, Partials.User],
       presence: {
         status: 'online',
         activities: [
           {
             name: 'se faire développer',
-            type: 'PLAYING',
+            type: ActivityType.Playing,
           },
         ],
       },
@@ -25,25 +26,17 @@ export class client extends ShewenyClient {
       managers: {
         commands: {
           directory: './commands',
-          loadAll: true,
           autoRegisterApplicationCommands: true,
           guildId: ["882179773017755678"]
         },
         events: {
           directory: './events',
-          loadAll: true,
         },
         inhibitors: {
           directory: './inhibitors',
-          loadAll: true,
         },
         buttons: {
           directory: './interactions/buttons',
-          loadAll: true,
-        },
-        selectMenus: {
-          directory: './interactions/select-menus',
-          loadAll: true,
         },
       },
     });

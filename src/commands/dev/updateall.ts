@@ -1,7 +1,7 @@
 import { Command } from "sheweny";
 import { server } from '../../structures/models/guildModel';
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction } from "discord.js";
+import { ChatInputCommandInteraction } from "discord.js";
 
 export class UpdateAllCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -14,7 +14,7 @@ export class UpdateAllCommand extends Command {
             adminsOnly: true,
         });
     }
-    async execute(interaction: CommandInteraction) {
+    async execute(interaction: ChatInputCommandInteraction) {
         const update = await server.updateMany({}, { blacklist: { channels: [], users: [] } }, { upsert: true });
         interaction.reply(`${update.matchedCount} guilds updated`);
         console.log(`Serveurs trouvés: ${update.matchedCount}. Serveurs modifiés: ${update.modifiedCount}`)

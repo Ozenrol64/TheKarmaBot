@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, TextChannel, MessageFlags } from "discord.js";
 
 export class PingCommand extends Command {
   constructor(client: ShewenyClient) {
@@ -12,16 +12,18 @@ export class PingCommand extends Command {
       examples: '/ping',
     });
   }
-  async execute(interaction: CommandInteraction) {
-    const sentMessage = await interaction.channel.send('Pong!');
+  async execute(interaction: ChatInputCommandInteraction) {
+    const sentMessage = await (interaction.channel as TextChannel).send('Pong!');
     const timeStamp = sentMessage.editedTimestamp ? sentMessage.editedTimestamp : sentMessage.createdTimestamp;
     const botLatency = `${'```'}\n ${Math.round(sentMessage.createdTimestamp - timeStamp)}ms ${'```'}`;
     const apiLatency = `${'```'}\n ${Math.round(interaction.client.ws.ping)}ms ${'```'}`;
 
-    const embed = new MessageEmbed()
+    const embed = new EmbedBuilder()
       .setTitle('Pong! 🏓')
-      .addField('Latence du bot', botLatency, true)
-      .addField('Latence de l\'API', apiLatency, true)
+      .addFields(
+        { name: 'Latence du bot', value: botLatency, inline: true },
+        { name: 'Latence de l\'API', value: apiLatency, inline: true }
+      )
       .setFooter({ text: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
       .setTimestamp();
 
@@ -30,6 +32,6 @@ export class PingCommand extends Command {
       embeds: [embed]
     });
 
-    interaction.reply({ content: "La commande a été exécutée avec succès", ephemeral: true });
+    interaction.reply({ content: "La commande a été exécutée avec succès", flags: MessageFlags.Ephemeral });
   }
 }

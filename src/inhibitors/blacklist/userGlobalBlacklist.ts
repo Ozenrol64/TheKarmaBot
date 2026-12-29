@@ -1,8 +1,7 @@
 import { Inhibitor } from "sheweny";
-import type { ShewenyClient } from "sheweny";
+import type { BaseStructure, ShewenyClient } from "sheweny";
 import * as moderationSettings from "../../structures/providers/moderationProvider";
 import type { CommandInteraction } from "discord.js";
-import { DBModeration } from "../../structures/class";
 
 export class UserGlobalBlackListInhibitor extends Inhibitor {
     constructor(client: ShewenyClient) {
@@ -12,14 +11,14 @@ export class UserGlobalBlackListInhibitor extends Inhibitor {
         });
     }
 
-    async execute(client: ShewenyClient, interaction: CommandInteraction) {
-        const moderation: DBModeration = await moderationSettings.getModeration();
+    async execute(structure: BaseStructure, interaction: CommandInteraction) {
+        const moderation = await moderationSettings.getModeration();
         const blacklist = moderation.blacklist.users;
 
         return !blacklist.includes(interaction.user.id!);
     }
 
-    onFailure(client: ShewenyClient, interaction: CommandInteraction) {
+    onFailure(structure: BaseStructure, interaction: CommandInteraction) {
         interaction.reply("Tu es sur la blacklist du bot.");
     }
 }

@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType, MessageFlags } from "discord.js";
 
 export class EvalCommand extends Command {
   constructor(client: ShewenyClient) {
@@ -13,7 +13,7 @@ export class EvalCommand extends Command {
       adminsOnly: true,
       options: [
         {
-          type: "STRING",
+          type: ApplicationCommandOptionType.String,
           name: "code",
           description: "Le code à exécuter",
           required: true,
@@ -22,7 +22,7 @@ export class EvalCommand extends Command {
       
     });
   }
-  execute(interaction: CommandInteraction) {
+  execute(interaction: ChatInputCommandInteraction) {
     const code = interaction.options.getString("code");
     try {
       let evaled = eval(code);
@@ -30,7 +30,7 @@ export class EvalCommand extends Command {
       if (typeof evaled !== "string")
         evaled = require("util").inspect(evaled);
 
-      interaction.reply({content: evaled, ephemeral: true});
+      interaction.reply({content: evaled, flags: MessageFlags.Ephemeral});
     } catch (err) {
       interaction.reply(`\`ERROR\` \`\`\`xl\n${err}\n\`\`\``);
     }

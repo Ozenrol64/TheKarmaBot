@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 
 export class BotInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -12,13 +12,13 @@ export class BotInfoCommand extends Command {
             examples: '/botinfo',
         });
     }
-    execute(interaction: CommandInteraction) {
+    execute(interaction: ChatInputCommandInteraction) {
         const bot = this.client;
         const nonBotUsers = this.client.users.cache.filter(user => !user.bot);
 
         return interaction.reply({
             embeds: [
-                new MessageEmbed()
+                new EmbedBuilder()
                     .setAuthor({ name: bot.user.username, iconURL: bot.user.displayAvatarURL() })
                     .setDescription(`Maintainer: [Ozenrol64#5030](https://discord.gg/ex8H5nX2)
           Uptime: ${bot.uptime}

@@ -4,22 +4,26 @@
   "description": "",
   "main": "main.ts",
   "scripts": {
-    "start": "ts-node ./src/index.ts"
+    "start": "tsx ./src/index.ts",
+    "typecheck": "tsc -p ."
   },
   "keywords": [],
   "engines": {
-    "node": "16.x"
+    "node": ">=22"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "blagues-api": "^2.1.0",
-    "discord.js": "13.9.0",
-    "mongoose": "^6.3.3",
+    "blagues-api": "^2.1.1",
+    "discord.js": "^14.29.0",
+    "mongoose": "^9.14.1",
     "ms": "^2.1.3",
-    "sheweny": "^3.4.2"
+    "sheweny": "^4.2.1",
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
-    "@types/ms": "^0.7.31"
+    "@types/ms": "^2.1.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
   }
 }

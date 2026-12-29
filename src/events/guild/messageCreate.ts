@@ -1,8 +1,7 @@
 import { Event } from "sheweny";
 import type { ShewenyClient } from "sheweny";
 import * as guildSettings from '../../structures/providers/guildProvider';
-import { DBGuild } from "../../structures/class";
-import { Guild, GuildMember, Message } from "discord.js";
+import type { Guild, GuildMember, GuildTextBasedChannel, Message } from "discord.js";
 
 export class MessageCreate extends Event {
   constructor(client: ShewenyClient) {
@@ -13,6 +12,8 @@ export class MessageCreate extends Event {
   }
 
   async execute(message: Message) {
+    if (!message.inGuild() || !message.member || message.author.bot) return;
+
     let pLevel: number = 1;
     let pExp: number = 100;
     let min: number = 1;
@@ -21,7 +22,7 @@ export class MessageCreate extends Event {
     const xp: number = Math.floor(random)
 
     async function updateLevel(guild: Guild, member: GuildMember) {
-      let data: DBGuild = await guildSettings.getGuild(guild);
+      let data = await guildSettings.getGuild(guild);
 
       data.members.forEach(mem => {
         if (mem.id.match(member.id)) {
@@ -30,7 +31,7 @@ export class MessageCreate extends Event {
           while (pLevel < 100) {
             if (mem.exp >= pExp && mem.level + 1 === pLevel) {
               mem.level = pLevel;
-              message.channel.send(`${message.member} Tu as gagné un niveau! Tu es maintenant niveau: ${mem.level}!`);
+              (message.channel as GuildTextBasedChannel).send(`${message.member} Tu as gagné un niveau! Tu es maintenant niveau: ${mem.level}!`);
               break;
             } else {
               pLevel++;

@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 import ms from 'ms';
 
 export class KickCommand extends Command {
@@ -12,32 +12,32 @@ export class KickCommand extends Command {
             category: "Modération",
             options: [
                 {
-                    type: "USER",
+                    type: ApplicationCommandOptionType.User,
                     name: "member",
                     description: "Le membre a faire taire",
                     required: true,
                   },
                   {
-                    type: "NUMBER",
+                    type: ApplicationCommandOptionType.Number,
                     name: "time",
                     description: "Le temps que la personne sera mute (En minutes)",
                     required: true,
                   },
                   {
-                    type: "STRING",
+                    type: ApplicationCommandOptionType.String,
                     name: "reason",
                     description: "La raison",
                   },
             ],
-            userPermissions: ["KICK_MEMBERS"],
-            clientPermissions: ["KICK_MEMBERS"],
+            userPermissions: ["KickMembers"],
+            clientPermissions: ["KickMembers"],
             examples: [
                 '/mute @Ozenrol 10mn Raison',
                 '/mute @Ozenrol 100ans'
             ],
         });
     }
-    async execute(interaction: CommandInteraction) {
+    async execute(interaction: ChatInputCommandInteraction) {
         const member = interaction.options.getUser("member");
         let number = interaction.options.getNumber("time");
         const time = ms(`${number}m`);
@@ -48,7 +48,7 @@ export class KickCommand extends Command {
         if (!reason) reason = "Raison non spécifiée";
         mem ? mem.timeout(time , reason) : interaction.reply("L'utilisateur n'existe pas");
     
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
           .setAuthor({ name: `${member.tag} (${member.id})`, iconURL: member.displayAvatarURL() })
           .setTitle('Mute!')
           .setColor('#dc143c')

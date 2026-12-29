@@ -1,7 +1,8 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 import BlaguesAPI from 'blagues-api';
+import { BLAGUES_TOKEN } from '../../util/config';
 
 export class JokeCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -14,7 +15,7 @@ export class JokeCommand extends Command {
                 {
                     name: "type",
                     description: "Choisir le type de blague",
-                    type: "STRING",
+                    type: ApplicationCommandOptionType.String,
                     choices: [
                         {
                             name: 'Aléatoire',
@@ -53,8 +54,8 @@ export class JokeCommand extends Command {
             ],
         });
     }
-    async execute(interaction: CommandInteraction) {
-        const jokeAPI = new BlaguesAPI('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNzA4MDE1NjM3NjQ1MDk5MDQ5IiwibGltaXQiOjEwMCwia2V5IjoiUHhySVlzRUhMbmdGeTdxSFduVWx1a2FJakQxR0tFeEY0Zmk4V1p0ck1nbmtBVENrVDEiLCJjcmVhdGVkX2F0IjoiMjAyMi0wNy0wNVQwNjoyMjoyNCswMDowMCIsImlhdCI6MTY1NzAwMjE0NH0.9owfp14iZKzR1etwHiE9ttboTPhEVaqw1aP0J9_343E')
+    async execute(interaction: ChatInputCommandInteraction) {
+        const jokeAPI = new BlaguesAPI(BLAGUES_TOKEN)
         let type: string;
         let joke: string;
         let answer: string;
@@ -122,7 +123,7 @@ export class JokeCommand extends Command {
                 break;
         }
 
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setColor('#dc143c')
             .setTitle('Joke!')
             .setDescription(`${joke} \n ||${answer}||`)

@@ -1,8 +1,7 @@
 import { Command } from "sheweny";
 import * as guildSettings from '../../structures/providers/guildProvider';
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed, User } from "discord.js";
-import { DBGuild } from "../../structures/class";
+import { ChatInputCommandInteraction, EmbedBuilder, User, ApplicationCommandOptionType } from "discord.js";
 
 export class RankCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -16,21 +15,21 @@ export class RankCommand extends Command {
                 {
                     name: "member",
                     description: "Donner un membre pour afficher son niveau",
-                    type: "USER",
+                    type: ApplicationCommandOptionType.User,
                 }
             ]
         });
     }
-    async execute(interaction: CommandInteraction) {
-        const data: DBGuild = await guildSettings.getGuild(interaction.guild);
+    async execute(interaction: ChatInputCommandInteraction) {
+        const data = await guildSettings.getGuild(interaction.guild);
         const member = interaction.options.getUser('member') ? interaction.options.getUser('member') : interaction.user;
 
         data.members.forEach(mem => {
             if (mem.id === member.id) {
-                const embed = new MessageEmbed()
+                const embed = new EmbedBuilder()
                     .setTitle('Niveau')
                     .setColor('#dc143c')
-                    .addField(`Niveau: ${mem.level}`, `XP: ${mem.exp}`)
+                    .addFields({ name: `Niveau: ${mem.level}`, value: `XP: ${mem.exp}` })
                     .setFooter({ text: member.username, iconURL: member.displayAvatarURL() })
                     .setTimestamp();
 

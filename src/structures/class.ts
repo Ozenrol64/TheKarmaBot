@@ -21,3 +21,7 @@ export class DBModeration {
         users: string[]
     }
 }
+
+export class DBRPGMember {
+    id: string
+}

@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 
 export class ServerInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -12,13 +12,13 @@ export class ServerInfoCommand extends Command {
             examples: '/serverinfo',
         });
     }
-    async execute(interaction: CommandInteraction) {
+    async execute(interaction: ChatInputCommandInteraction) {
         const guild = interaction.guild;
         const owner = await guild.fetchOwner();
 
         return interaction.reply({
             embeds: [
-                new MessageEmbed()
+                new EmbedBuilder()
                     .setAuthor({ name: `${guild.name} (${guild.id})`, iconURL: guild.iconURL() })
                     .setDescription(`Owner: ${owner.displayName} (${owner.id})
           Créé le: ${guild.createdAt}

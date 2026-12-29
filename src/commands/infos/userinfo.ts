@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { UserContextMenuCommandInteraction, EmbedBuilder } from "discord.js";
 
 export class UserInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -12,13 +12,13 @@ export class UserInfoCommand extends Command {
             examples: 'CONTEXT MENU',
         });
     }
-    execute(interaction: CommandInteraction) {
-        const user = interaction.options.getUser('user');
+    execute(interaction: UserContextMenuCommandInteraction) {
+        const user = interaction.targetUser;
         const member = interaction.guild.members.cache.get(user.id)
 
     return interaction.reply({
       embeds: [
-        new MessageEmbed()
+        new EmbedBuilder()
           .setAuthor({
             name: `${user.username} (${user.id})`, iconURL: user.avatarURL()
           })

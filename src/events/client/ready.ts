@@ -6,7 +6,7 @@ import { Moderation } from "../../structures/models/moderationModel";
 
 export class Ready extends Event {
   constructor(client: ShewenyClient) {
-    super(client, "ready", {
+    super(client, "clientReady", {
       description: "Client is logged in",
       once: true,
     });

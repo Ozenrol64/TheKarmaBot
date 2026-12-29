@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed, AutocompleteInteraction } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, AutocompleteInteraction, ApplicationCommandOptionType, MessageFlags } from "discord.js";
 
 export class HelpCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -17,13 +17,13 @@ export class HelpCommand extends Command {
                 {
                     name: "commande",
                     description: "Donner une commande pour plus d'informations",
-                    type: "STRING",
+                    type: ApplicationCommandOptionType.String,
                     autocomplete: true,
                 }
             ]
         });
     }
-    execute(interaction: CommandInteraction) {
+    execute(interaction: ChatInputCommandInteraction) {
         const cmd = interaction.options.getString('commande');
         const commands = Array.from(this.client.util.getCommands());
         const categories = new Set(commands.map((command) => command.category));
@@ -33,14 +33,14 @@ export class HelpCommand extends Command {
             const cmdL = cmd.toLowerCase();
             commands.forEach(c => {
                 if (c.name.match(cmdL)) {
-                    const cmdEmbed = new MessageEmbed()
+                    const cmdEmbed = new EmbedBuilder()
                         .setAuthor({ name: `Bonjour je suis ${this.client.user.username}!`, iconURL: this.client.user.displayAvatarURL() })
                         .setDescription(`Retrouvez ci-dessous les informations sur la commande ${cmd}!
       Si vous avez besoin de plus de précisions [retrouvez mon créateur](https://discord.gg/ex8H5nX2)
       ---------------`)
                         .addFields(
                             { name: 'Description', value: c.description, inline: true },
-                            { name: 'Exemple(s)', value: Array.isArray(c.examples) ? c.examples.join(', ') : c.examples, inline: true }
+                            { name: 'Exemple(s)', value: Array.isArray(c.examples) ? c.examples.join(', ') : c.examples ?? 'Aucun exemple', inline: true }
                         )
                         .setTimestamp()
                         .setColor('#dc143c')
@@ -52,15 +52,15 @@ export class HelpCommand extends Command {
             })
         }
 
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setAuthor({ name: `Bonjour je suis ${this.client.user.username}!`, iconURL: this.client.user.displayAvatarURL() })
             .setDescription(`Retrouvez ci-dessous la liste de mes commandes!
       Si vous avez besoin de plus de précisions [retrouvez mon créateur](https://discord.gg/ex8H5nX2)
       ---------------`)
-            .addField(
-                "Liste des commandes",
-                `Une liste de toutes les catégories et de leurs commandes.\nPour plus d'informations, faites \`/help <command_name>\`.`
-            )
+            .addFields({
+                name: "Liste des commandes",
+                value: `Une liste de toutes les catégories et de leurs commandes.\nPour plus d'informations, faites \`/help <command_name>\`.`
+            })
             .setTimestamp()
             .setColor('#dc143c')
             .setFooter({ text: `Command module: Bot`, iconURL: interaction.guild && interaction.guild.iconURL() ? interaction.guild.iconURL() : null });
@@ -70,20 +70,20 @@ export class HelpCommand extends Command {
             const commandsInCategory = commands.filter(
                 (command) => command.category === category
             );
-            embed.addField(
-                category.toString(),
-                `${commandsInCategory
+            embed.addFields({
+                name: category.toString(),
+                value: `${commandsInCategory
                     .map(
                         (cmd) =>
                             "__" + `/` + cmd.name + " __"
                     )
                     .join(`\r\n`)}`
-            );
+            });
         }
         if (!cmd) {
             interaction.reply({ embeds: [embed] });
         } else if (reply == 1) {
-            interaction.reply({ content: `Argument incorrect (${cmd})`, ephemeral: true });
+            interaction.reply({ content: `Argument incorrect (${cmd})`, flags: MessageFlags.Ephemeral });
         }
     }
 

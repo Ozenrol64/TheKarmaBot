@@ -1,9 +1,8 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 import *  as moderationSettings from '../../structures/providers/moderationProvider';
 import *  as guildSettings from '../../structures/providers/guildProvider';
-import { DBGuild, DBModeration } from "../../structures/class";
 
 export class BlacklistCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -14,12 +13,12 @@ export class BlacklistCommand extends Command {
             category: "Modération",
             options: [
                 {
-                    type: "SUB_COMMAND",
+                    type: ApplicationCommandOptionType.Subcommand,
                     name: "show",
                     description: "Affiche la liste noire du serveur ou globale.",
                     options: [
                         {
-                            type: "STRING",
+                            type: ApplicationCommandOptionType.String,
                             name: "cible",
                             description: "Choisir la liste noire à afficher.",
                             choices: [
@@ -37,17 +36,17 @@ export class BlacklistCommand extends Command {
                     ]
                 },
                 {
-                    type: "SUB_COMMAND_GROUP",
+                    type: ApplicationCommandOptionType.SubcommandGroup,
                     name: "add",
                     description: "Ajoute un utilisateur ou un salon à la liste noire du serveur.",
                     options: [
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "channel",
                             description: "Ajoute un salon à la liste noire du serveur.",
                             options: [
                                 {
-                                    type: "CHANNEL",
+                                    type: ApplicationCommandOptionType.Channel,
                                     name: "channel",
                                     description: "Choisir le salon à ajouter à la liste noire.",
                                     required: true,
@@ -55,18 +54,18 @@ export class BlacklistCommand extends Command {
                             ]
                         },
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "member",
                             description: "Ajoute un utilisateur à la liste noire du serveur.",
                             options: [
                                 {
-                                    type: "USER",
+                                    type: ApplicationCommandOptionType.User,
                                     name: "member",
                                     description: "Le membre que l'on veut ajouter à la liste noire.",
                                     required: true,
                                 },
                                 {
-                                    type: "STRING",
+                                    type: ApplicationCommandOptionType.String,
                                     name: "cible",
                                     description: "La cible de l'action.",
                                     choices: [
@@ -84,12 +83,12 @@ export class BlacklistCommand extends Command {
                             ],
                         },
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "guild",
                             description: "Ajoute un serveur à la liste noire.",
                             options: [
                                 {
-                                    type: "STRING",
+                                    type: ApplicationCommandOptionType.String,
                                     name: "guild",
                                     description: "L'id du serveur que l'on veut ajouter à la liste noire.",
                                     required: true,
@@ -99,17 +98,17 @@ export class BlacklistCommand extends Command {
                     ]
                 },
                 {
-                    type: "SUB_COMMAND_GROUP",
+                    type: ApplicationCommandOptionType.SubcommandGroup,
                     name: "remove",
                     description: "Retire un utilisateur ou un salon de la liste noire du serveur.",
                     options: [
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "channel",
                             description: "Retire un salon à la liste noire du serveur.",
                             options: [
                                 {
-                                    type: "CHANNEL",
+                                    type: ApplicationCommandOptionType.Channel,
                                     name: "channel",
                                     description: "Choisir le salon à retirer à la liste noire.",
                                     required: true,
@@ -117,18 +116,18 @@ export class BlacklistCommand extends Command {
                             ]
                         },
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "member",
                             description: "Retire un utilisateur de la liste noire du serveur.",
                             options: [
                                 {
-                                    type: "USER",
+                                    type: ApplicationCommandOptionType.User,
                                     name: "member",
                                     description: "Le membre que l'on veut retirer de la liste noire.",
                                     required: true,
                                 },
                                 {
-                                    type: "STRING",
+                                    type: ApplicationCommandOptionType.String,
                                     name: "cible",
                                     description: "La cible de l'action.",
                                     choices: [
@@ -146,12 +145,12 @@ export class BlacklistCommand extends Command {
                             ],
                         },
                         {
-                            type: "SUB_COMMAND",
+                            type: ApplicationCommandOptionType.Subcommand,
                             name: "guild",
                             description: "Retire un serveur de la liste noire.",
                             options: [
                                 {
-                                    type: "STRING",
+                                    type: ApplicationCommandOptionType.String,
                                     name: "guild",
                                     description: "L'id du serveur que l'on veut retirer de la liste noire.",
                                     required: true,
@@ -161,16 +160,16 @@ export class BlacklistCommand extends Command {
                     ]
                 },
             ],
-            userPermissions: ["BAN_MEMBERS"],
+            userPermissions: ["BanMembers"],
             examples: [
                 '/blacklist @Ozenrol add guild',
                 '/ban @Ozenrol remove global',
             ],
         });
     }
-    async execute(interaction: CommandInteraction) {
-        let moderation: DBModeration = await moderationSettings.getModeration();
-        let server: DBGuild = await guildSettings.getGuild(interaction.guild);
+    async execute(interaction: ChatInputCommandInteraction) {
+        let moderation = await moderationSettings.getModeration();
+        let server = await guildSettings.getGuild(interaction.guild);
 
         switch (interaction.options.getSubcommandGroup(false)) {
             case null:
@@ -182,7 +181,7 @@ export class BlacklistCommand extends Command {
                     }
                     let channels = server.blacklist.channels.map(channel => `<#${channel}>`).join(", ") ? server.blacklist.channels.map(channel => `<#${channel}>`).join(", ") : "Aucun salon";
                     let members = server.blacklist.users.map(member => `<@${member}>`).join(", ") ? server.blacklist.users.map(member => `<@${member}>`).join(", ") : "Aucun membre";
-                    let embed = new MessageEmbed()
+                    let embed = new EmbedBuilder()
                         .setColor('#dc143c')
                         .setTitle(`Liste noire du serveur ${interaction.guild.name}`)
                         .addFields(
@@ -197,7 +196,7 @@ export class BlacklistCommand extends Command {
                     }
                     let guilds = moderation.blacklist.guild.map(guild => guild).join(", ") ? moderation.blacklist.guild.map(guild => guild).join(", ") : "Aucun serveur";
                     let members = moderation.blacklist.users.map(member => `<@${member}>`).join(", ") ? moderation.blacklist.users.map(member => `<@${member}>`).join(", ") : "Aucun membre";
-                    let embed = new MessageEmbed()
+                    let embed = new EmbedBuilder()
                         .setColor('#dc143c')
                         .setTitle(`Liste noire globale`)
                         .addFields(
@@ -213,7 +212,7 @@ export class BlacklistCommand extends Command {
                         const channel = interaction.options.getChannel('channel');
 
                         server.blacklist.channels.push(channel.id);
-                        let embed = new MessageEmbed()
+                        let embed = new EmbedBuilder()
                             .setTitle("Ajout d'un salon à la liste noire")
                             .setDescription(`Le salon ${channel.name} a été ajouté à la liste noire.`)
                             .setColor("#dc143c");
@@ -228,7 +227,7 @@ export class BlacklistCommand extends Command {
                         if (target === "guild") {
                             server.blacklist.users.push(member.id);
 
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Ajout d'un utilisateur à la liste noire du serveur")
                                 .setDescription(`L'utilisateur ${member.tag} a été ajouté à la liste noire du serveur.`)
                                 .setColor("#dc143c");
@@ -237,7 +236,7 @@ export class BlacklistCommand extends Command {
                             interaction.reply({ embeds: [embed] });
                         } else if (target === "global" && interaction.user.id === '708015637645099049') {
                             moderation.blacklist.users.push(member.id);
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Ajout d'un utilisateur à la liste noire globale")
                                 .setDescription(`L'utilisateur ${member.tag} a été ajouté à la liste noire globale.`)
                                 .setColor("#dc143c");
@@ -251,7 +250,7 @@ export class BlacklistCommand extends Command {
                         if (interaction.user.id === '708015637645099049') {
                             moderation.blacklist.guild.push(guild);
                             moderationSettings.updateModeration(moderation);
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Ajout d'un serveur à la liste noire")
                                 .setDescription(`Le serveur ${guild} a été ajouté à la liste noire.`)
                                 .setColor("#dc143c");
@@ -272,7 +271,7 @@ export class BlacklistCommand extends Command {
                         server.blacklist.channels.splice(indexC);
                         await guildSettings.updateGuild(interaction.guild, server);
 
-                        let embed = new MessageEmbed()
+                        let embed = new EmbedBuilder()
                             .setTitle("Supression d'un salon de la liste noire.")
                             .setDescription(`Le salon ${channel.name} a été retiré de la liste noire.`)
                             .setColor("#dc143c");
@@ -290,7 +289,7 @@ export class BlacklistCommand extends Command {
                             server.blacklist.users.splice(indexM);
                             await guildSettings.updateGuild(interaction.guild, server);
 
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Supression d'un utilisateur de la liste noire du serveur.")
                                 .setDescription(`L'utilisateur ${member.tag} a été retiré de la liste noire du serveur.`)
                                 .setColor("#dc143c");
@@ -303,7 +302,7 @@ export class BlacklistCommand extends Command {
                             moderation.blacklist.users.splice(indexM);
                             await moderationSettings.updateModeration(moderation);
 
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Supression d'un utilisateur de la liste noire globale.")
                                 .setDescription(`L'utilisateur ${member.tag} a été retiré de la liste noire globale.`)
                                 .setColor("#dc143c");
@@ -320,7 +319,7 @@ export class BlacklistCommand extends Command {
                             moderation.blacklist.guild.splice(indexG);
                             moderationSettings.updateModeration(moderation);
 
-                            let embed = new MessageEmbed()
+                            let embed = new EmbedBuilder()
                                 .setTitle("Supression d'un serveur de la liste noire.")
                                 .setDescription(`Le serveur ${guild} a été retiré de la liste noire.`)
                                 .setColor("#dc143c");

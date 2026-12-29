@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed, TextChannel } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, TextChannel, ApplicationCommandOptionType } from "discord.js";
 
 export class ClearCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -12,7 +12,7 @@ export class ClearCommand extends Command {
             channel: 'GUILD',
             options: [
                 {
-                    type: "NUMBER",
+                    type: ApplicationCommandOptionType.Number,
                     name: "number",
                     description: "Le nombre de messages à supprimer",
                     minValue: 1,
@@ -20,17 +20,17 @@ export class ClearCommand extends Command {
                     required: true,
                 },
             ],
-            userPermissions: ["MANAGE_MESSAGES"],
-            clientPermissions: ["MANAGE_MESSAGES"],
+            userPermissions: ["ManageMessages"],
+            clientPermissions: ["ManageMessages"],
             examples: '/clear 10',
         });
     }
-    execute(interaction: CommandInteraction) {
+    execute(interaction: ChatInputCommandInteraction) {
         const number = interaction.options.getNumber("number");
 
         (interaction.channel as TextChannel).bulkDelete(number + 1, true);
 
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setTitle('Résumé du clear')
             .setColor('#dc143c')
             .setDescription(`${number} messages ont été supprimés!`)

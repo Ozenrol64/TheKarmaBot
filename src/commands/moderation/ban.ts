@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
 export class BanCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -11,35 +11,35 @@ export class BanCommand extends Command {
             category: "Modération",
             options: [
                 {
-                    type: "USER",
+                    type: ApplicationCommandOptionType.User,
                     name: "member",
                     description: "Le membre qui doit être banni",
                     required: true,
                 },
                 {
-                    type: "STRING",
+                    type: ApplicationCommandOptionType.String,
                     name: "reason",
                     description: "La raison",
                 },
             ],
-            userPermissions: ["BAN_MEMBERS"],
-            clientPermissions: ["BAN_MEMBERS"],
+            userPermissions: ["BanMembers"],
+            clientPermissions: ["BanMembers"],
             examples: [
                 '/ban @Ozenrol Raison',
                 '/ban @Ozenrol'
             ],
         });
     }
-    execute(interaction: CommandInteraction) {
+    execute(interaction: ChatInputCommandInteraction) {
         const member = interaction.options.getUser("member");
         const mem = interaction.guild.members.cache.get(member.id);
         let reason = interaction.options.getString("reason");
 
         if (!mem.bannable) return interaction.reply('Il faut mentionner un utilisateur qui peut être banni');
         if (!reason) reason = "Raison non spécifiée";
-        mem.ban({ days: 7, reason: reason });
+        mem.ban({ deleteMessageSeconds: 7 * 24 * 60 * 60, reason: reason });
 
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setAuthor({ name: `${member.tag} (${member.id})`, iconURL: member.displayAvatarURL() })
             .setTitle('Bannissement!')
             .setColor('#dc143c')

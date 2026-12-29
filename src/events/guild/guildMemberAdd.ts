@@ -1,8 +1,7 @@
 import { Event } from "sheweny";
 import type { ShewenyClient } from "sheweny";
 import * as guildSettings from "../../structures/providers/guildProvider"
-import { GuildMember, MessageEmbed, TextChannel } from "discord.js";
-import { DBGuild } from "../../structures/class";
+import { GuildMember, EmbedBuilder, TextChannel } from "discord.js";
 
 export class GuildMemberAdd extends Event {
     constructor(client: ShewenyClient) {
@@ -13,7 +12,7 @@ export class GuildMemberAdd extends Event {
     }
 
     async execute(member: GuildMember) {
-        const server: DBGuild = await guildSettings.getGuild(member.guild);
+        const server = await guildSettings.getGuild(member.guild);
         const logChannel = this.client.channels.cache.get(server.logChannel) as TextChannel;
         let number: number = 0;
 
@@ -32,7 +31,7 @@ export class GuildMemberAdd extends Event {
         }
 
         try {
-            const embed = new MessageEmbed()
+            const embed = new EmbedBuilder()
                 .setColor('#dc143c')
                 .setTitle('Nouveau membre')
                 .setDescription(`${member.user.tag} (${member.user.id}) a rejoint le serveur, nous sommes maintenant ${member.guild.memberCount} membres`)

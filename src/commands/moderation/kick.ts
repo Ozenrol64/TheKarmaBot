@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction, MessageEmbed } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
 export class KickCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -11,26 +11,26 @@ export class KickCommand extends Command {
             category: "Modération",
             options: [
                 {
-                    type: "USER",
+                    type: ApplicationCommandOptionType.User,
                     name: "member",
                     description: "Le membre qui doit être exclu",
                     required: true,
                 },
                 {
-                    type: "STRING",
+                    type: ApplicationCommandOptionType.String,
                     name: "reason",
                     description: "La raison",
                 },
             ],
-            userPermissions: ["KICK_MEMBERS"],
-            clientPermissions: ["KICK_MEMBERS"],
+            userPermissions: ["KickMembers"],
+            clientPermissions: ["KickMembers"],
             examples: [
                 '/kick @Ozenrol Raison',
                 '/kick @Ozenrol'
             ],
         });
     }
-    async execute(interaction: CommandInteraction) {
+    async execute(interaction: ChatInputCommandInteraction) {
         const member = interaction.options.getUser("member");
         const mem = await interaction.guild.members.fetch(member.id);
         let reason = interaction.options.getString("reason");
@@ -39,7 +39,7 @@ export class KickCommand extends Command {
         if (!reason) reason = "Raison non spécifiée";
         mem ? mem.kick(reason) : interaction.reply("L'utilisateur n'existe pas");
 
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setAuthor({ name: `${member.tag} (${member.id})`, iconURL: member.displayAvatarURL() })
             .setTitle('Expulsion!')
             .setColor('#dc143c')

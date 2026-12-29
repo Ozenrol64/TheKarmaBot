@@ -1,8 +1,7 @@
 import { Inhibitor } from "sheweny";
 import * as guildSettings from "../../structures/providers/guildProvider";
-import type { ShewenyClient } from "sheweny";
+import type { BaseStructure, ShewenyClient } from "sheweny";
 import type { CommandInteraction } from "discord.js";
-import { DBGuild } from "../../structures/class";
 
 export class UserGuildBlackListInhibitor extends Inhibitor {
     constructor(client: ShewenyClient) {
@@ -12,14 +11,14 @@ export class UserGuildBlackListInhibitor extends Inhibitor {
         });
     }
 
-    async execute(client: ShewenyClient, interaction: CommandInteraction) {
-        const guild:DBGuild = await guildSettings.getGuild(interaction.guild);
+    async execute(structure: BaseStructure, interaction: CommandInteraction) {
+        const guild = await guildSettings.getGuild(interaction.guild);
         const blacklist:string[] = guild.blacklist.users;
 
         return !blacklist.includes(interaction.user.id!);
     }
 
-    onFailure(client: ShewenyClient, interaction: CommandInteraction) {
+    onFailure(structure: BaseStructure, interaction: CommandInteraction) {
         interaction.reply("Tu es sur la blacklist du serveur.");
     }
 }

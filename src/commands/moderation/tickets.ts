@@ -1,7 +1,7 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { CommandInteraction } from "discord.js";
-import { MessageButton, MessageActionRow } from "discord.js";
+import { ChatInputCommandInteraction, ButtonStyle, MessageFlags } from "discord.js";
+import { ButtonBuilder, ActionRowBuilder } from "discord.js";
 
 export class TicketsCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -11,22 +11,22 @@ export class TicketsCommand extends Command {
             type: "SLASH_COMMAND",
             category: "Modération",
             examples: '/tickets',
-            userPermissions: ["ADMINISTRATOR"],
-            clientPermissions: ["MANAGE_CHANNELS"],
+            userPermissions: ["Administrator"],
+            clientPermissions: ["ManageChannels"],
         });
     }
-    execute(interaction: CommandInteraction) {
-        const row = new MessageActionRow()
+    execute(interaction: ChatInputCommandInteraction) {
+        const row = new ActionRowBuilder<ButtonBuilder>()
             .addComponents(
-                new MessageButton()
+                new ButtonBuilder()
                     .setCustomId("create")
                     .setLabel("Créer un ticket")
-                    .setStyle("SUCCESS")
+                    .setStyle(ButtonStyle.Success)
             );
 
-        interaction.guild.channels.create('Tickets').then(channel => {
+        interaction.guild.channels.create({ name: 'Tickets' }).then(channel => {
             channel.send({ content: "Créer un ticket", components: [row] });
         })
-            interaction.reply({ content: "Le salon de ticket a été créé avec succès", ephemeral: true });
+            interaction.reply({ content: "Le salon de ticket a été créé avec succès", flags: MessageFlags.Ephemeral });
         }
 }
