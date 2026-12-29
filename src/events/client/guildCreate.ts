@@ -1,8 +1,7 @@
 import { Event } from "sheweny";
 import type { ShewenyClient } from "sheweny";
 import type { Guild } from "discord.js";
-import { server } from '../../structures/models/guildModel'
-import { DBguildMember } from '../../structures/class';
+import * as guildSettings from '../../structures/providers/guildProvider';
 
 export class GuildCreate extends Event {
   constructor(client: ShewenyClient) {
@@ -13,24 +12,10 @@ export class GuildCreate extends Event {
   }
 
   async execute(guild: Guild) {
-    const members = await guild.members.fetch();
-    const guildId = guild.id;
-    let guildArray: DBguildMember[] = []
-
-    members.forEach(mem => {
-      if (mem.user.bot) return;
-      guildArray.push(
-        {
-          id: mem.id,
-          exp: 0,
-          level: 0
-        }
-      )
-    })
-
     try {
-      await server.create({ id: guildId, logChannel: 'null', members: guildArray });
-      console.log(`Nouveau Serveur => ${guild.name} (${guildId})`);
+      const members = await guild.members.fetch();
+      await guildSettings.addMembers(guild, members.filter(mem => !mem.user.bot).map(mem => mem.id));
+      console.log(`Nouveau Serveur => ${guild.name} (${guild.id})`);
     } catch (e) {
       console.log("Erreur de création de guild");
     }

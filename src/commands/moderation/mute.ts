@@ -1,9 +1,10 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
-import ms from 'ms';
+import { sanction } from "../../services/moderation";
+import { errorMessage } from "../../util/userError";
+import { ChatInputCommandInteraction, GuildMember, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
-export class KickCommand extends Command {
+export class MuteCommand extends Command {
     constructor(client: ShewenyClient) {
         super(client, {
             name: "mute",
@@ -30,7 +31,7 @@ export class KickCommand extends Command {
                   },
             ],
             userPermissions: ["KickMembers"],
-            clientPermissions: ["KickMembers"],
+            clientPermissions: ["ModerateMembers"],
             examples: [
                 '/mute @Ozenrol 10mn Raison',
                 '/mute @Ozenrol 100ans'
@@ -38,23 +39,31 @@ export class KickCommand extends Command {
         });
     }
     async execute(interaction: ChatInputCommandInteraction) {
+        await interaction.deferReply();
         const member = interaction.options.getUser("member");
-        let number = interaction.options.getNumber("time");
-        const time = ms(`${number}m`);
-        const mem = interaction.guild.members.cache.get(member.id);
-        let reason = interaction.options.getString("reason");
-    
-        if (!mem.moderatable) return interaction.reply('Il faut mentionner un utilisateur qui peut être banni');
-        if (!reason) reason = "Raison non spécifiée";
-        mem ? mem.timeout(time , reason) : interaction.reply("L'utilisateur n'existe pas");
-    
-        const embed = new EmbedBuilder()
-          .setAuthor({ name: `${member.tag} (${member.id})`, iconURL: member.displayAvatarURL() })
-          .setTitle('Mute!')
-          .setColor('#dc143c')
-          .setDescription(`${member.tag} a été mute ${number}mn pour la raison: ${reason}`)
-          .setFooter({ text: interaction.user.username, iconURL: interaction.user.avatarURL() })
-          .setTimestamp()
-        interaction.reply({ embeds: [embed] });
+        const minutes = interaction.options.getNumber("time");
+
+        try {
+            const { reason } = await sanction({
+                guild: interaction.guild,
+                moderator: interaction.member as GuildMember,
+                targetId: member.id,
+                type: "mute",
+                reason: interaction.options.getString("reason"),
+                minutes,
+                source: "discord"
+            });
+
+            const embed = new EmbedBuilder()
+                .setAuthor({ name: `${member.tag} (${member.id})`, iconURL: member.displayAvatarURL() })
+                .setTitle('Mute!')
+                .setColor('#dc143c')
+                .setDescription(`${member.tag} a été mute ${minutes}mn pour la raison: ${reason}`)
+                .setFooter({ text: interaction.user.username, iconURL: interaction.user.avatarURL() })
+                .setTimestamp()
+            await interaction.editReply({ embeds: [embed] });
+        } catch (err) {
+            await interaction.editReply(errorMessage(err));
+        }
     }
 }

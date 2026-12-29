@@ -14,21 +14,8 @@ export class GuildMemberAdd extends Event {
     async execute(member: GuildMember) {
         const server = await guildSettings.getGuild(member.guild);
         const logChannel = this.client.channels.cache.get(server.logChannel) as TextChannel;
-        let number: number = 0;
-
-        server.members.forEach(mem => {
-            if (mem.id != member.id) {
-                number += 1;
-            }
-        });
-        if (server.members.length === number) {
-            server.members.push({
-                id: member.id,
-                level: 0,
-                exp: 0,
-            });
-            await guildSettings.updateGuild(member.guild, server);
-        }
+        if (!member.user.bot) await guildSettings.addMembers(member.guild, [member.id]);
+        if (!logChannel) return;
 
         try {
             const embed = new EmbedBuilder()

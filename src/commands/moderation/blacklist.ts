@@ -1,8 +1,9 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType, MessageFlags } from "discord.js";
 import *  as moderationSettings from '../../structures/providers/moderationProvider';
 import *  as guildSettings from '../../structures/providers/guildProvider';
+import { record } from '../../services/journal';
 
 export class BlacklistCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -168,167 +169,75 @@ export class BlacklistCommand extends Command {
         });
     }
     async execute(interaction: ChatInputCommandInteraction) {
-        let moderation = await moderationSettings.getModeration();
-        let server = await guildSettings.getGuild(interaction.guild);
+        const group = interaction.options.getSubcommandGroup(false);
+        if (!group) return this.show(interaction);
 
-        switch (interaction.options.getSubcommandGroup(false)) {
-            case null:
-                let target = interaction.options.getString("cible");
+        const add = group === "add";
+        const kind = interaction.options.getSubcommand();
+        const isGlobal = kind === "guild" || interaction.options.getString('cible') === "global";
+        const where = isGlobal ? "la liste noire globale" : "la liste noire du serveur";
 
-                if (target === "guild") {
-                    if (server.blacklist.users.length === 0 && server.blacklist.channels.length === 0) {
-                        return interaction.reply("La liste noire du serveur est vide.");
-                    }
-                    let channels = server.blacklist.channels.map(channel => `<#${channel}>`).join(", ") ? server.blacklist.channels.map(channel => `<#${channel}>`).join(", ") : "Aucun salon";
-                    let members = server.blacklist.users.map(member => `<@${member}>`).join(", ") ? server.blacklist.users.map(member => `<@${member}>`).join(", ") : "Aucun membre";
-                    let embed = new EmbedBuilder()
-                        .setColor('#dc143c')
-                        .setTitle(`Liste noire du serveur ${interaction.guild.name}`)
-                        .addFields(
-                            { name: 'Membres:', value: members, inline: true },
-                            { name: 'Salons:', value: channels, inline: true },
-                        )
-
-                    interaction.reply({ embeds: [embed] });
-                } else {
-                    if (moderation.blacklist.users.length === 0 && moderation.blacklist.guild.length === 0) {
-                        return interaction.reply("La liste noire globale est vide.");
-                    }
-                    let guilds = moderation.blacklist.guild.map(guild => guild).join(", ") ? moderation.blacklist.guild.map(guild => guild).join(", ") : "Aucun serveur";
-                    let members = moderation.blacklist.users.map(member => `<@${member}>`).join(", ") ? moderation.blacklist.users.map(member => `<@${member}>`).join(", ") : "Aucun membre";
-                    let embed = new EmbedBuilder()
-                        .setColor('#dc143c')
-                        .setTitle(`Liste noire globale`)
-                        .addFields(
-                            { name: 'Membres', value: members, inline: true },
-                            { name: 'Serveurs', value: guilds, inline: true },
-                        )
-
-                    interaction.reply({ embeds: [embed] });
-                }
-            case "add":
-                switch (interaction.options.getSubcommand(false)) {
-                    case "channel":
-                        const channel = interaction.options.getChannel('channel');
-
-                        server.blacklist.channels.push(channel.id);
-                        let embed = new EmbedBuilder()
-                            .setTitle("Ajout d'un salon à la liste noire")
-                            .setDescription(`Le salon ${channel.name} a été ajouté à la liste noire.`)
-                            .setColor("#dc143c");
-
-                        await guildSettings.updateGuild(interaction.guild, server);
-                        interaction.reply({ embeds: [embed] });
-                        break;
-                    case "member":
-                        const member = interaction.options.getUser('member');
-                        const target = interaction.options.getString('cible');
-
-                        if (target === "guild") {
-                            server.blacklist.users.push(member.id);
-
-                            let embed = new EmbedBuilder()
-                                .setTitle("Ajout d'un utilisateur à la liste noire du serveur")
-                                .setDescription(`L'utilisateur ${member.tag} a été ajouté à la liste noire du serveur.`)
-                                .setColor("#dc143c");
-
-                            await guildSettings.updateGuild(interaction.guild, server);
-                            interaction.reply({ embeds: [embed] });
-                        } else if (target === "global" && interaction.user.id === '708015637645099049') {
-                            moderation.blacklist.users.push(member.id);
-                            let embed = new EmbedBuilder()
-                                .setTitle("Ajout d'un utilisateur à la liste noire globale")
-                                .setDescription(`L'utilisateur ${member.tag} a été ajouté à la liste noire globale.`)
-                                .setColor("#dc143c");
-
-                            await moderationSettings.updateModeration(moderation);
-                            interaction.reply({ embeds: [embed] });
-                        }
-                        break;
-                    case "guild":
-                        const guild = interaction.options.getString('guild');
-                        if (interaction.user.id === '708015637645099049') {
-                            moderation.blacklist.guild.push(guild);
-                            moderationSettings.updateModeration(moderation);
-                            let embed = new EmbedBuilder()
-                                .setTitle("Ajout d'un serveur à la liste noire")
-                                .setDescription(`Le serveur ${guild} a été ajouté à la liste noire.`)
-                                .setColor("#dc143c");
-                            interaction.reply({ embeds: [embed] });
-                        } else {
-                            return interaction.reply("Vous n'avez pas la permission d'utiliser cette commande.");
-                        }
-                }
-                break;
-            case "remove":
-                switch (interaction.options.getSubcommand(false)) {
-                    case "channel":
-                        let channel = interaction.options.getChannel('channel');
-                        let indexC = server.blacklist.channels.indexOf(channel.id);
-
-                        if (indexC === -1) return interaction.reply("Ce salon n'est pas dans la liste noire.");
-
-                        server.blacklist.channels = server.blacklist.channels.filter(id => id !== channel.id);
-                        await guildSettings.updateGuild(interaction.guild, server);
-
-                        let embed = new EmbedBuilder()
-                            .setTitle("Supression d'un salon de la liste noire.")
-                            .setDescription(`Le salon ${channel.name} a été retiré de la liste noire.`)
-                            .setColor("#dc143c");
-                        interaction.reply({ embeds: [embed] });
-                        break;
-                    case "member":
-                        let member = interaction.options.getUser('member');
-                        let target = interaction.options.getString('cible');
-
-                        if (target === "guild") {
-                            let indexM = server.blacklist.users.indexOf(member.id);
-
-                            if (indexM === -1) return interaction.reply("Cet utilisateur n'est pas dans la liste noire du serveur.");
-
-                            server.blacklist.users = server.blacklist.users.filter(id => id !== member.id);
-                            await guildSettings.updateGuild(interaction.guild, server);
-
-                            let embed = new EmbedBuilder()
-                                .setTitle("Supression d'un utilisateur de la liste noire du serveur.")
-                                .setDescription(`L'utilisateur ${member.tag} a été retiré de la liste noire du serveur.`)
-                                .setColor("#dc143c");
-                            interaction.reply({ embeds: [embed] });
-                        } else if (target === "global" && interaction.user.id === '708015637645099049') {
-                            let indexM = moderation.blacklist.users.indexOf(member.id);
-
-                            if (indexM === -1) return interaction.reply("Cet utilisateur n'est pas dans la liste noire globale.");
-
-                            moderation.blacklist.users = moderation.blacklist.users.filter(id => id !== member.id);
-                            await moderationSettings.updateModeration(moderation);
-
-                            let embed = new EmbedBuilder()
-                                .setTitle("Supression d'un utilisateur de la liste noire globale.")
-                                .setDescription(`L'utilisateur ${member.tag} a été retiré de la liste noire globale.`)
-                                .setColor("#dc143c");
-                            interaction.reply({ embeds: [embed] });
-                        }
-                        break;
-                        case "guild":
-                        const guild = interaction.options.getString('guild');
-                        if (interaction.user.id === '708015637645099049') {
-                            let indexG = moderation.blacklist.guild.indexOf(guild);
-
-                            if (indexG === -1) return interaction.reply("Ce serveur n'est pas dans la liste noire.");
-
-                            moderation.blacklist.guild = moderation.blacklist.guild.filter(id => id !== guild);
-                            moderationSettings.updateModeration(moderation);
-
-                            let embed = new EmbedBuilder()
-                                .setTitle("Supression d'un serveur de la liste noire.")
-                                .setDescription(`Le serveur ${guild} a été retiré de la liste noire.`)
-                                .setColor("#dc143c");
-                            interaction.reply({ embeds: [embed] });
-                        } else {
-                            return interaction.reply("Vous n'avez pas la permission d'utiliser cette commande.");
-                        }
-                }
-                break;
+        if (isGlobal && !this.client.admins.includes(interaction.user.id)) {
+            return interaction.reply({ content: "Vous n'avez pas la permission d'utiliser cette commande.", flags: MessageFlags.Ephemeral });
         }
+
+        let id: string, name: string, changed: boolean;
+        if (kind === "guild") {
+            id = interaction.options.getString('guild');
+            name = `Le serveur ${id}`;
+            changed = await (add ? moderationSettings.addToGlobalBlacklist : moderationSettings.removeFromGlobalBlacklist)("guild", id);
+        } else if (kind === "channel") {
+            const channel = interaction.options.getChannel('channel');
+            id = channel.id;
+            name = `Le salon ${channel.name}`;
+            changed = await (add ? guildSettings.addToBlacklist : guildSettings.removeFromBlacklist)(interaction.guild, "channels", id);
+        } else {
+            const member = interaction.options.getUser('member');
+            id = member.id;
+            name = `L'utilisateur ${member.tag}`;
+            changed = isGlobal
+                ? await (add ? moderationSettings.addToGlobalBlacklist : moderationSettings.removeFromGlobalBlacklist)("users", id)
+                : await (add ? guildSettings.addToBlacklist : guildSettings.removeFromBlacklist)(interaction.guild, "users", id);
+        }
+
+        if (!changed) return interaction.reply(`${name} ${add ? "est déjà" : "n'est pas"} dans ${where}.`);
+        if (!isGlobal) {
+            await record(interaction.guild, add ? "blacklist_add" : "blacklist_remove", { id: interaction.user.id, name: interaction.user.tag }, "discord", {
+                target: { id, name: kind === "channel" ? `#${interaction.options.getChannel('channel').name}` : interaction.options.getUser('member').tag }
+            });
+        }
+
+        return interaction.reply({
+            embeds: [new EmbedBuilder()
+                .setTitle(add ? "Ajout à la liste noire" : "Suppression de la liste noire")
+                .setDescription(`${name} a été ${add ? "ajouté à" : "retiré de"} ${where}.`)
+                .setColor("#dc143c")]
+        });
+    }
+
+    private async show(interaction: ChatInputCommandInteraction) {
+        const isGlobal = interaction.options.getString("cible") === "global";
+        let users: string[], others: string;
+
+        if (isGlobal) {
+            const { blacklist } = await moderationSettings.getModeration();
+            users = blacklist.users;
+            others = blacklist.guild.join(", ");
+        } else {
+            const { blacklist } = await guildSettings.getGuild(interaction.guild);
+            users = blacklist.users;
+            others = blacklist.channels.map(channel => `<#${channel}>`).join(", ");
+        }
+        if (!users.length && !others) return interaction.reply(`La liste noire ${isGlobal ? "globale" : "du serveur"} est vide.`);
+
+        return interaction.reply({
+            embeds: [new EmbedBuilder()
+                .setColor('#dc143c')
+                .setTitle(isGlobal ? "Liste noire globale" : `Liste noire du serveur ${interaction.guild.name}`)
+                .addFields(
+                    { name: 'Membres', value: users.map(member => `<@${member}>`).join(", ") || "Aucun membre", inline: true },
+                    { name: isGlobal ? 'Serveurs' : 'Salons', value: others || (isGlobal ? "Aucun serveur" : "Aucun salon"), inline: true },
+                )]
+        });
     }
 }

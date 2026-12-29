@@ -1,9 +1,10 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
 import * as guildSettings from "../../structures/providers/guildProvider";
-import { ChatInputCommandInteraction, Message, EmbedBuilder, TextChannel, ApplicationCommandOptionType } from "discord.js";
+import { record } from "../../services/journal";
+import { ChannelType, ChatInputCommandInteraction, ApplicationCommandOptionType } from "discord.js";
 
-export class BanCommand extends Command {
+export class LogChannelCommand extends Command {
     constructor(client: ShewenyClient) {
         super(client, {
             name: "logchannel",
@@ -20,6 +21,7 @@ export class BanCommand extends Command {
                             type: ApplicationCommandOptionType.Channel,
                             name: "channel",
                             description: "Le channel de log du serveur",
+                            channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
                             required: true,
                         }
                     ]
@@ -38,19 +40,14 @@ export class BanCommand extends Command {
         });
     }
     async execute(interaction: ChatInputCommandInteraction) {
-        switch (interaction.options.getSubcommand(false)) {
-            case "set":
-                const server = await guildSettings.getGuild(interaction.guild);
-                const channel = interaction.options.getChannel("channel");
-
-                server.logChannel = channel.id;
-                await guildSettings.updateGuild(interaction.guild, server);
-
-                interaction.reply(`Le channel de log du serveur a été défini sur <#${channel.id}>`);
-                break;
-            case "show":
-                const server2 = await guildSettings.getGuild(interaction.guild);
-            return interaction.reply(`Le channel de log du serveur est <#${server2.logChannel}>`);
+        if (interaction.options.getSubcommand() === "set") {
+            const channel = interaction.options.getChannel("channel");
+            await guildSettings.setLogChannel(interaction.guild, channel.id);
+            await record(interaction.guild, "log_channel", { id: interaction.user.id, name: interaction.user.tag }, "discord", { detail: `#${channel.name}` });
+            return interaction.reply(`Le channel de log du serveur a été défini sur <#${channel.id}>`);
         }
+
+        const { logChannel } = await guildSettings.getGuild(interaction.guild);
+        return interaction.reply(logChannel === 'null' ? "Aucun channel de log n'est défini" : `Le channel de log du serveur est <#${logChannel}>`);
     }
 }
