@@ -79,7 +79,7 @@ export class ShiFuMiCommand extends Command {
                     break;
     
                     case 1: 
-                    interaction.reply('Victoire! Le choix du bot était Pierre')
+                    interaction.reply('Victoire! Le choix du bot était Feuille')
                     break;
     
                     case 2: 

@@ -15,7 +15,7 @@ export class UpdateAllCommand extends Command {
         });
     }
     async execute(interaction: ChatInputCommandInteraction) {
-        const update = await server.updateMany({}, { blacklist: { channels: [], users: [] } }, { upsert: true });
+        const update = await server.updateMany({ blacklist: { $exists: false } }, { $set: { blacklist: { channels: [], users: [] } } });
         interaction.reply(`${update.matchedCount} guilds updated`);
         console.log(`Serveurs trouvés: ${update.matchedCount}. Serveurs modifiés: ${update.modifiedCount}`)
     }

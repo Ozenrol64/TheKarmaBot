@@ -28,7 +28,7 @@ export class ClearCommand extends Command {
     execute(interaction: ChatInputCommandInteraction) {
         const number = interaction.options.getNumber("number");
 
-        (interaction.channel as TextChannel).bulkDelete(number + 1, true);
+        (interaction.channel as TextChannel).bulkDelete(number, true);
 
         const embed = new EmbedBuilder()
             .setTitle('Résumé du clear')

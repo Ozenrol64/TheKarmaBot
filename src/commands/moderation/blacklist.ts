@@ -268,7 +268,7 @@ export class BlacklistCommand extends Command {
 
                         if (indexC === -1) return interaction.reply("Ce salon n'est pas dans la liste noire.");
 
-                        server.blacklist.channels.splice(indexC);
+                        server.blacklist.channels = server.blacklist.channels.filter(id => id !== channel.id);
                         await guildSettings.updateGuild(interaction.guild, server);
 
                         let embed = new EmbedBuilder()
@@ -286,7 +286,7 @@ export class BlacklistCommand extends Command {
 
                             if (indexM === -1) return interaction.reply("Cet utilisateur n'est pas dans la liste noire du serveur.");
 
-                            server.blacklist.users.splice(indexM);
+                            server.blacklist.users = server.blacklist.users.filter(id => id !== member.id);
                             await guildSettings.updateGuild(interaction.guild, server);
 
                             let embed = new EmbedBuilder()
@@ -299,7 +299,7 @@ export class BlacklistCommand extends Command {
 
                             if (indexM === -1) return interaction.reply("Cet utilisateur n'est pas dans la liste noire globale.");
 
-                            moderation.blacklist.users.splice(indexM);
+                            moderation.blacklist.users = moderation.blacklist.users.filter(id => id !== member.id);
                             await moderationSettings.updateModeration(moderation);
 
                             let embed = new EmbedBuilder()
@@ -316,7 +316,7 @@ export class BlacklistCommand extends Command {
 
                             if (indexG === -1) return interaction.reply("Ce serveur n'est pas dans la liste noire.");
 
-                            moderation.blacklist.guild.splice(indexG);
+                            moderation.blacklist.guild = moderation.blacklist.guild.filter(id => id !== guild);
                             moderationSettings.updateModeration(moderation);
 
                             let embed = new EmbedBuilder()

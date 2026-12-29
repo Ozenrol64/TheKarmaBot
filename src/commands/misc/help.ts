@@ -32,7 +32,7 @@ export class HelpCommand extends Command {
         if (cmd) {
             const cmdL = cmd.toLowerCase();
             commands.forEach(c => {
-                if (c.name.match(cmdL)) {
+                if (c.name === cmdL) {
                     const cmdEmbed = new EmbedBuilder()
                         .setAuthor({ name: `Bonjour je suis ${this.client.user.username}!`, iconURL: this.client.user.displayAvatarURL() })
                         .setDescription(`Retrouvez ci-dessous les informations sur la commande ${cmd}!

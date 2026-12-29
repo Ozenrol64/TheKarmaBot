@@ -14,8 +14,7 @@ export class PingCommand extends Command {
   }
   async execute(interaction: ChatInputCommandInteraction) {
     const sentMessage = await (interaction.channel as TextChannel).send('Pong!');
-    const timeStamp = sentMessage.editedTimestamp ? sentMessage.editedTimestamp : sentMessage.createdTimestamp;
-    const botLatency = `${'```'}\n ${Math.round(sentMessage.createdTimestamp - timeStamp)}ms ${'```'}`;
+    const botLatency = `${'```'}\n ${Math.round(sentMessage.createdTimestamp - interaction.createdTimestamp)}ms ${'```'}`;
     const apiLatency = `${'```'}\n ${Math.round(interaction.client.ws.ping)}ms ${'```'}`;
 
     const embed = new EmbedBuilder()
