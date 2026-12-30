@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, time, TimestampStyles } from "discord.js";
 
 export class BotInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -21,7 +21,7 @@ export class BotInfoCommand extends Command {
                 new EmbedBuilder()
                     .setAuthor({ name: bot.user.username, iconURL: bot.user.displayAvatarURL() })
                     .setDescription(`Maintainer: [Ozenrol64#5030](https://discord.gg/ex8H5nX2)
-          Uptime: ${bot.uptime}
+          En ligne depuis: ${time(bot.readyAt, TimestampStyles.RelativeTime)}
           ---
           **Users**: ${nonBotUsers.size}
           **Servers**: ${bot.guilds.cache.size}`)

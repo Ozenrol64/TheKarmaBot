@@ -1,7 +1,9 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType, MessageFlags, TextChannel } from "discord.js";
 import BlaguesAPI from 'blagues-api';
+
+type Category = Parameters<BlaguesAPI['randomCategorized']>[0];
 import { BLAGUES_TOKEN } from '../../util/config';
 
 export class JokeCommand extends Command {
@@ -55,80 +57,32 @@ export class JokeCommand extends Command {
         });
     }
     async execute(interaction: ChatInputCommandInteraction) {
-        const jokeAPI = new BlaguesAPI(BLAGUES_TOKEN)
-        let type: string;
-        let joke: string;
-        let answer: string;
-
-        switch (interaction.options.getString('type')) {
-            case 'random':
-                let blagueRan = await jokeAPI.random();
-                type = blagueRan.type;
-                joke = blagueRan.joke;
-                answer = blagueRan.answer;
-                break;
-
-            case 'global':
-                let blagueGlob = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.GLOBAL
-                  );
-                type = blagueGlob.type;
-                joke = blagueGlob.joke;
-                answer = blagueGlob.answer;
-                break;
-
-            case 'dark':
-                let blagueDark = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.DARK
-                  );
-                type = blagueDark.type;
-                joke = blagueDark.joke;
-                answer = blagueDark.answer;
-                break;
-
-            case 'dev':
-                let blagueDev = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.DEV
-                  );
-                type = blagueDev.type;
-                joke = blagueDev.joke;
-                answer = blagueDev.answer;
-                break;
-
-            case '18+':
-                let blague18 = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.LIMIT
-                  );
-                type = blague18.type;
-                joke = blague18.joke;
-                answer = blague18.answer;
-                break;
-
-            case 'beauf':
-                let blagueBeauf = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.BEAUF
-                  );
-                type = blagueBeauf.type;
-                joke = blagueBeauf.joke;
-                answer = blagueBeauf.answer;
-                break;
-
-            case 'blondes':
-                let blagueBlondes = await jokeAPI.randomCategorized(
-                    jokeAPI.categories.BLONDES
-                  );
-                type = blagueBlondes.type;
-                joke = blagueBlondes.joke;
-                answer = blagueBlondes.answer;
-                break;
+        const type = interaction.options.getString('type');
+        const { channel } = interaction;
+        const adult = (channel.isThread() ? channel.parent : channel as TextChannel)?.nsfw === true;
+        if (type === '18+' && !adult) {
+            return interaction.reply({ content: "Les blagues 18+ sont réservées aux salons avec limite d'âge.", flags: MessageFlags.Ephemeral });
         }
 
-        const embed = new EmbedBuilder()
-            .setColor('#dc143c')
-            .setTitle('Joke!')
-            .setDescription(`${joke} \n ||${answer}||`)
-            .setFooter({ text: type, iconURL: interaction.user.avatarURL() });
+        await interaction.deferReply();
+        try {
+            const jokeAPI = new BlaguesAPI(BLAGUES_TOKEN);
+            const { LIMIT } = jokeAPI.categories;
+            const blague = type === 'random'
+                ? await jokeAPI.random(adult ? undefined : { disallow: [LIMIT] })
+                : await jokeAPI.randomCategorized(type === '18+' ? LIMIT : type as Category);
+            // En cas de refus (jeton invalide par exemple), l'API répond sans blague
+            if (!blague.joke) throw new Error(`Blagues-API : ${JSON.stringify(blague)}`);
 
-        interaction.reply({ embeds: [embed] });
+            const embed = new EmbedBuilder()
+                .setColor('#dc143c')
+                .setTitle('Joke!')
+                .setDescription(`${blague.joke} \n ||${blague.answer}||`)
+                .setFooter({ text: blague.type, iconURL: interaction.user.avatarURL() });
+            await interaction.editReply({ embeds: [embed] });
+        } catch (err) {
+            console.error(err);
+            await interaction.editReply("Impossible de récupérer une blague pour le moment, réessaie plus tard.");
+        }
     }
 }

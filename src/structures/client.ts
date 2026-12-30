@@ -3,6 +3,9 @@ import { ActivityType, APIApplication, ApplicationFlags, IntentsBitField, Partia
 import mongoose from 'mongoose'
 import { startDashboard } from "../dashboard/server";
 import * as config from "../util/config";
+import { Journal } from "./models/journalModel";
+import { Session } from "./models/sessionModel";
+import { Ticket } from "./models/ticketModel";
 
 export class client extends ShewenyClient {
   start: () => Promise<void>;
@@ -59,12 +62,14 @@ export class client extends ShewenyClient {
         console.log("DB pas connectée!\n\n", e)
         return process.exit();
       }
+      await Promise.all([Ticket, Journal, Session].map(model => model.createIndexes()
+        .catch((err: Error) => console.error(`Index de ${model.modelName} non créés :`, err.message))));
       await this.requestMessageContent();
       await this.login(config.TOKEN);
 
       if (!config.CLIENT_SECRET) return console.log("Dashboard désactivé : CLIENT_SECRET est vide dans config.ts");
       const run = () => startDashboard(this, { url: config.DASHBOARD_URL || "http://localhost:3000", port: config.DASHBOARD_PORT || 3000, clientSecret: config.CLIENT_SECRET });
-      if (this.isReady()) await run();
+      if (this.isReady()) run();
       else this.once("clientReady", run);
     }
   }

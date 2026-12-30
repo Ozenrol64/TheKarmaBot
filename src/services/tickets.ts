@@ -223,7 +223,7 @@ export async function deleteTicketChannel(ticket: TicketDoc, member: GuildMember
     if (!channel) throw new UserError("Le salon de ce ticket est déjà supprimé.", 409);
 
     try {
-        await saveTranscript(ticket, channel);
+        if (!await saveTranscript(ticket, channel)) throw new UserError("La conversation n'a pas pu être enregistrée, le salon est donc conservé. Réessaie dans un instant.", 503);
         await markChannelDeleted(ticket.channelId, actorOf(member));
         await channel.delete(`Ticket supprimé par ${member.user.tag}`);
     } catch (err) {
@@ -313,12 +313,14 @@ async function readMessages(channel: TextChannel, max: number): Promise<DBTransc
     return messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp).map(toTranscript);
 }
 
-async function saveTranscript(ticket: TicketDoc, channel: TextChannel) {
+async function saveTranscript(ticket: TicketDoc, channel: TextChannel): Promise<boolean> {
     try {
         const transcript = await readMessages(channel, MAX_TRANSCRIPT);
         await Ticket.updateOne({ _id: ticket._id }, { $set: { transcript } });
+        return true;
     } catch (err) {
-        console.log(`La conversation du ticket #${ticket.number} n'a pas pu être enregistrée`);
+        console.error(`La conversation du ticket #${ticket.number} n'a pas pu être enregistrée :`, err);
+        return false;
     }
 }
 

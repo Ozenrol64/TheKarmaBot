@@ -48,7 +48,7 @@ export default async function overview({ base, home, guild }) {
                     h('p', null, `${data.missingPermissions.join(', ')}. Ajoute-les à son rôle sur Discord, sinon certaines actions échoueront.`)))),
         h('section', null,
             h('div', { class: 'heading' }, h('h2', null, 'En tête de l\'ascension'), h('a', { href: `${home}/niveaux` }, 'Tout le classement')),
-            data.top.length ? rankingTable(data.top, home) : empty('Personne n\'a encore d\'XP', 'Chaque message envoyé sur le serveur en rapporte entre 1 et 12.')),
+            data.top.length ? rankingTable(data.top, home) : empty('Personne n\'a encore d\'XP', 'Écrire sur le serveur rapporte entre 1 et 12 XP, une fois par minute au maximum.')),
         can.manage && h('section', null,
             h('div', { class: 'heading' }, h('h2', null, 'Dernières actions'), h('a', { href: `${home}/journal` }, 'Tout le journal')),
             data.journal.length ? journalList(data.journal) : empty('Rien pour l\'instant', 'Les sanctions, tickets et réglages apparaîtront ici.'))
