@@ -27,7 +27,7 @@ export async function sanction({ guild, moderator, targetId, type, reason, minut
 
     try {
         const target = await guild.client.users.fetch(targetId);
-        const member = await guild.members.fetch(targetId).catch((): null => null);
+        const member = await guild.members.fetch({ user: targetId, force: true }).catch((): null => null);
 
         if (type !== "unban") checkTarget(guild, moderator, targetId, member);
 
@@ -49,6 +49,7 @@ export async function sanction({ guild, moderator, targetId, type, reason, minut
                 if (!member) throw new UserError("Ce membre n'est plus sur le serveur.", 404);
                 if (!member.moderatable) throw new UserError("Le bot ne peut pas rendre muet ce membre.", 403);
                 if (type === "mute" && !(minutes > 0 && minutes <= MAX_MUTE_MINUTES)) throw new UserError("La durée doit être comprise entre 1 minute et 28 jours.");
+                if (type === "unmute" && !member.isCommunicationDisabled()) throw new UserError("Ce membre n'est pas muet.", 409);
                 await member.timeout(type === "mute" ? minutes * 60 * 1000 : null, auditReason);
                 break;
         }
