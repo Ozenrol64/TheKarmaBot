@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, time, TimestampStyles } from "discord.js";
 
 export class ServerInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -21,7 +21,7 @@ export class ServerInfoCommand extends Command {
                 new EmbedBuilder()
                     .setAuthor({ name: `${guild.name} (${guild.id})`, iconURL: guild.iconURL() })
                     .setDescription(`Owner: ${owner.displayName} (${owner.id})
-          Créé le: ${guild.createdAt}
+          Créé le: ${time(guild.createdAt, TimestampStyles.LongDate)}
           Utilisateurs: ${guild.memberCount}
           Salons: ${guild.channels.cache.size}`)
           .setColor('#dc143c')

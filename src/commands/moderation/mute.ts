@@ -30,7 +30,7 @@ export class MuteCommand extends Command {
                     description: "La raison",
                   },
             ],
-            userPermissions: ["KickMembers"],
+            userPermissions: ["ModerateMembers"],
             clientPermissions: ["ModerateMembers"],
             examples: [
                 '/mute @Ozenrol 10mn Raison',

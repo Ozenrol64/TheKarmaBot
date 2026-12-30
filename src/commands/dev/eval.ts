@@ -1,6 +1,7 @@
+import { inspect } from "node:util";
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { ChatInputCommandInteraction, EmbedBuilder, ApplicationCommandOptionType, MessageFlags } from "discord.js";
+import { ApplicationCommandOptionType, ChatInputCommandInteraction, codeBlock, MessageFlags } from "discord.js";
 
 export class EvalCommand extends Command {
   constructor(client: ShewenyClient) {
@@ -22,17 +23,17 @@ export class EvalCommand extends Command {
       
     });
   }
-  execute(interaction: ChatInputCommandInteraction) {
-    const code = interaction.options.getString("code");
+  async execute(interaction: ChatInputCommandInteraction) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    let result: string;
     try {
-      let evaled = eval(code);
-
-      if (typeof evaled !== "string")
-        evaled = require("util").inspect(evaled);
-
-      interaction.reply({content: evaled, flags: MessageFlags.Ephemeral});
+      const evaled = await eval(interaction.options.getString("code"));
+      result = typeof evaled === "string" ? evaled : inspect(evaled);
     } catch (err) {
-      interaction.reply(`\`ERROR\` \`\`\`xl\n${err}\n\`\`\``);
+      result = `ERROR ${err}`;
     }
+    // Discord refuse les messages de plus de 2000 caractères
+    if (result.length > 1900) result = `${result.slice(0, 1900)}\n… (coupé)`;
+    await interaction.editReply(codeBlock("js", result));
   }
 }

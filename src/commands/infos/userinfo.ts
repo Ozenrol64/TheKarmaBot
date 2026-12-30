@@ -1,6 +1,6 @@
 import { Command } from "sheweny";
 import type { ShewenyClient } from "sheweny";
-import { UserContextMenuCommandInteraction, EmbedBuilder } from "discord.js";
+import { UserContextMenuCommandInteraction, EmbedBuilder, time, TimestampStyles } from "discord.js";
 
 export class UserInfoCommand extends Command {
     constructor(client: ShewenyClient) {
@@ -12,9 +12,13 @@ export class UserInfoCommand extends Command {
             examples: 'CONTEXT MENU',
         });
     }
-    execute(interaction: UserContextMenuCommandInteraction) {
+    async execute(interaction: UserContextMenuCommandInteraction) {
         const user = interaction.targetUser;
-        const member = interaction.guild.members.cache.get(user.id)
+        const member = await interaction.guild.members.fetch(user.id).catch((): null => null);
+        const lines = [`Son compte a été créé le ${time(user.createdAt, TimestampStyles.LongDate)}`];
+        if (member?.joinedAt) lines.push(`Il a rejoint le serveur le ${time(member.joinedAt, TimestampStyles.LongDate)}`);
+        lines.push(`Bot: ${user.bot ? 'oui' : 'non'}`);
+        if (member) lines.push(`Rôles: ${member.roles.cache.map(role => role.name).join(', ')}`);
 
     return interaction.reply({
       embeds: [
@@ -23,10 +27,7 @@ export class UserInfoCommand extends Command {
             name: `${user.username} (${user.id})`, iconURL: user.avatarURL()
           })
           .setColor('#dc143c')
-          .setDescription(`Son compte a été créé le ${user.createdAt}
-          Il a rejoint le serveur le ${member.joinedAt}
-          Bot: ${user.bot}
-          Rôles: ${member.roles.cache.map(role => role.name).join(', ')}`)
+          .setDescription(lines.join('\n'))
       ]
     })
     }

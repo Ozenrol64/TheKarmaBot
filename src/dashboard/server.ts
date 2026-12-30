@@ -2,9 +2,6 @@ import path from "node:path";
 import type { Client } from "discord.js";
 import express, { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
-import { Journal } from "../structures/models/journalModel";
-import { Session } from "../structures/models/sessionModel";
-import { Ticket } from "../structures/models/ticketModel";
 import { fromDiscord, UserError } from "../util/userError";
 import { apiRoutes } from "./api";
 import { authRoutes, requireSession } from "./auth";
@@ -19,9 +16,7 @@ const securityHeaders = {
     "Referrer-Policy": "no-referrer"
 };
 
-export async function startDashboard(client: Client, options: { url: string, port: number, clientSecret: string }) {
-    await Promise.all([Ticket.createIndexes(), Journal.createIndexes(), Session.createIndexes()]);
-
+export function startDashboard(client: Client, options: { url: string, port: number, clientSecret: string }) {
     const url = new URL(options.url);
     const app = express();
     app.disable("x-powered-by");
